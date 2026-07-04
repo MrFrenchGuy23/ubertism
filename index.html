@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbertismSMP</title>
+  <meta name="description" content="UbertismSMP, a chill, minimalist Minecraft survival server. Java + Bedrock, 1.12.2 to 1.21.1. RTP, shops, spawners, arenas, custom recipes, land claiming. Currently in development." />
+
+  <!-- tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- fonts: geist + newsreader -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Newsreader:ital,wght@1,400;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- icons -->
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #050505;
+      --amber: #f59e0b;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: #e7e7e7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-serif-italic {
+      font-family: 'Newsreader', 'Georgia', serif;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    /* Subtle Minecrafty block-grid pattern across the whole page.
+       Two layered grids give a faint blocky texture without being loud. */
+    .block-grid-bg {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(245, 158, 11, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size:
+        48px 48px,
+        48px 48px,
+        12px 12px,
+        12px 12px;
+      background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    }
+
+    /* Slow, gentle pulse for the "Currently in Development" badge */
+    @keyframes slow-pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+      }
+    }
+    .pulse-badge {
+      animation: slow-pulse 3s ease-in-out infinite;
+    }
+    .pulse-dot {
+      animation: pulse-dot 3s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    /* Fade-in-up on scroll via IntersectionObserver */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .pulse-badge, .pulse-dot { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Subtle feature-card hover */
+    .feature-card {
+      transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+    }
+    .feature-card:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+      transform: translateY(-2px);
+      background-color: rgba(245, 158, 11, 0.025);
+    }
+
+    /* Custom scrollbar (subtle) */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2a2a2a; }
+
+    /* Selection */
+    ::selection {
+      background: rgba(245, 158, 11, 0.3);
+      color: #fff;
+    }
+
+    /* Minecrafty buttons — square corners, 3D bevel, blocky feel */
+    .mc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 0;
+      border: 2px solid #000;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      line-height: 1;
+    }
+    .mc-btn-lg {
+      padding: 0.875rem 1.75rem;
+      font-size: 1rem;
+    }
+    .mc-btn-primary {
+      background: #f59e0b;
+      color: #000;
+      border-color: #1a1208;
+      box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.35),
+        inset -2px -2px 0 rgba(0,0,0,0.25),
+        0 4px 0 #7c4a03;
+    }
+    .mc-btn-primary:hover {
+      background: #fbbf24;
+      transform: translateY(-1px);
+      box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.45),
+        inset -2px -2px 0 rgba(0,0,0,0.25),
+        0 5px 0 #7c4a03;
+    }
+    .mc-btn-primary:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.25),
+        inset -2px -2px 0 rgba(0,0,0,0.3),
+        0 1px 0 #7c4a03;
+    }
+    .mc-btn-secondary {
+      background: #141414;
+      color: #e7e7e7;
+      border-color: #000;
+      box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        0 4px 0 #000;
+    }
+    .mc-btn-secondary:hover {
+      background: #1f1f1f;
+      color: #f59e0b;
+      transform: translateY(-1px);
+      box-shadow:
+        inset 2px 2px 0 rgba(245,158,11,0.18),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        0 5px 0 #000;
+    }
+    .mc-btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 2px 2px 0 rgba(255,255,255,0.06),
+        inset -2px -2px 0 rgba(0,0,0,0.4),
+        0 1px 0 #000;
+    }
+
+    /* Floating bobbing logo */
+    @keyframes float-bob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .floating-logo {
+      animation: float-bob 3.8s ease-in-out infinite;
+      box-shadow:
+        inset 3px 3px 0 rgba(255,255,255,0.35),
+        inset -3px -3px 0 rgba(0,0,0,0.3),
+        0 6px 0 #7c4a03,
+        0 10px 25px rgba(245, 158, 11, 0.15);
+    }
+
+    /* Typewriter tagline with blinking cursor */
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: #f59e0b;
+      vertical-align: -0.18em;
+      margin-left: 3px;
+      animation: blink-cursor 1s step-end infinite;
+    }
+    @keyframes blink-cursor {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .floating-logo { animation: none !important; }
+      .typewriter-cursor { animation: none !important; opacity: 1 !important; }
+    }
+
+    /* Minecraft scene for the vibe section */
+    .mc-scene {
+      background: linear-gradient(180deg, #0a0a14 0%, #12122a 30%, #1e1e3a 55%, #2a2a1e 75%, #1a1a10 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .mc-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .mc-stars::before, .mc-stars::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #e8e8e8;
+      box-shadow:
+        40px 25px 0 #e8e8e8,
+        90px 45px 0 #e8e8e8,
+        150px 20px 0 #e8e8e8,
+        200px 55px 0 #e8e8e8,
+        260px 30px 0 #e8e8e8,
+        320px 50px 0 #e8e8e8,
+        380px 22px 0 #e8e8e8,
+        440px 48px 0 #e8e8e8,
+        500px 28px 0 #e8e8e8,
+        560px 52px 0 #e8e8e8,
+        620px 18px 0 #e8e8e8,
+        680px 40px 0 #e8e8e8,
+        720px 60px 0 #e8e8e8,
+        60px 70px 0 #f5e6c8,
+        180px 80px 0 #e8e8e8,
+        340px 75px 0 #e8e8e8,
+        480px 85px 0 #f5e6c8,
+        600px 65px 0 #e8e8e8;
+    }
+    .mc-stars::after {
+      transform: translateX(50px);
+      opacity: 0.6;
+      animation: twinkle-a 4s ease-in-out infinite;
+    }
+    .mc-stars::before {
+      animation: twinkle-b 5s ease-in-out infinite;
+    }
+    @keyframes twinkle-a {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.25; }
+    }
+    @keyframes twinkle-b {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .mc-moon {
+      position: absolute;
+      top: 14%;
+      right: 12%;
+      width: 52px;
+      height: 52px;
+      background: #f5e6c8;
+      box-shadow:
+        inset -10px -10px 0 #d4c5a0,
+        0 0 40px rgba(245, 230, 200, 0.25);
+    }
+    .mc-moon::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 8px;
+      height: 8px;
+      background: #d4c5a0;
+      box-shadow: 18px 6px 0 #d4c5a0, 8px 22px 0 #d4c5a0;
+    }
+    .mc-cloud {
+      position: absolute;
+      background: rgba(200, 200, 220, 0.12);
+    }
+    .mc-cloud-1 {
+      top: 22%;
+      left: 8%;
+      width: 24px;
+      height: 12px;
+      box-shadow:
+        24px 0 0 rgba(200,200,220,0.12),
+        48px -6px 0 rgba(200,200,220,0.12),
+        72px 0 0 rgba(200,200,220,0.12),
+        96px -3px 0 rgba(200,200,220,0.12);
+    }
+    .mc-cloud-2 {
+      top: 32%;
+      left: 55%;
+      width: 24px;
+      height: 12px;
+      box-shadow:
+        24px -6px 0 rgba(200,200,220,0.12),
+        48px 0 0 rgba(200,200,220,0.12),
+        72px -3px 0 rgba(200,200,220,0.12);
+    }
+    .mc-hills {
+      position: absolute;
+      bottom: 22%;
+      left: 0;
+      right: 0;
+      height: 35%;
+      background: linear-gradient(180deg, #1a2e1a 0%, #0d1f0d 100%);
+      clip-path: polygon(
+        0% 100%,
+        0% 70%, 8% 60%, 16% 65%, 24% 45%, 32% 55%,
+        40% 35%, 48% 50%, 56% 40%, 64% 55%, 72% 45%,
+        80% 60%, 88% 50%, 96% 62%, 100% 55%, 100% 100%
+      );
+    }
+    .mc-hills-back {
+      position: absolute;
+      bottom: 22%;
+      left: 0;
+      right: 0;
+      height: 28%;
+      background: linear-gradient(180deg, #2a3a2a 0%, #1a2a1a 100%);
+      clip-path: polygon(
+        0% 100%,
+        0% 80%, 12% 70%, 24% 78%, 36% 60%, 48% 72%,
+        60% 58%, 72% 70%, 84% 62%, 96% 75%, 100% 68%, 100% 100%
+      );
+      opacity: 0.7;
+    }
+    .mc-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22%;
+      background:
+        linear-gradient(180deg, #4a7a3a 0%, #4a7a3a 14%, #6b4a2a 14%, #4a2a1a 100%);
+    }
+    .mc-ground::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14%;
+      background:
+        repeating-linear-gradient(90deg,
+          #4a7a3a 0px, #4a7a3a 24px,
+          #3e6a32 24px, #3e6a32 48px);
+    }
+    .mc-tree {
+      position: absolute;
+      bottom: 22%;
+    }
+    .mc-tree-trunk {
+      width: 10px;
+      height: 28px;
+      background: #3a2a1a;
+    }
+    .mc-tree-leaves {
+      position: absolute;
+      top: -32px;
+      left: -13px;
+      width: 36px;
+      height: 36px;
+      background: #2a5a2a;
+      box-shadow:
+        inset 6px 6px 0 #3a6a3a,
+        inset -6px -6px 0 #1a4a1a;
+    }
+    .mc-tree-1 { left: 12%; }
+    .mc-tree-2 { right: 18%; }
+    .mc-tree-3 { left: 42%; transform: scale(0.8); }
+
+    /* daytime variant: add .mc-scene-day to .mc-scene */
+    .mc-scene-day {
+      background: linear-gradient(180deg, #6bb5e8 0%, #8fc7ed 35%, #b8ddf0 60%, #e8d8a0 82%, #c8a868 100%);
+    }
+    .mc-scene-day .mc-stars { display: none; }
+    .mc-scene-day .mc-moon { display: none; }
+    .mc-scene-day .mc-cloud-1,
+    .mc-scene-day .mc-cloud-2 {
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        24px 0 0 rgba(255,255,255,0.55),
+        48px -6px 0 rgba(255,255,255,0.55),
+        72px 0 0 rgba(255,255,255,0.55),
+        96px -3px 0 rgba(255,255,255,0.55);
+    }
+    .mc-scene-day .mc-cloud-2 {
+      box-shadow:
+        24px -6px 0 rgba(255,255,255,0.55),
+        48px 0 0 rgba(255,255,255,0.55),
+        72px -3px 0 rgba(255,255,255,0.55);
+    }
+    .mc-scene-day .mc-hills {
+      background: linear-gradient(180deg, #4a8a3a 0%, #2e5e22 100%);
+    }
+    .mc-scene-day .mc-hills-back {
+      background: linear-gradient(180deg, #6aa84a 0%, #4a8a3a 100%);
+      opacity: 0.85;
+    }
+    .mc-scene-day .mc-ground {
+      background: linear-gradient(180deg, #5a9a4a 0%, #5a9a4a 14%, #6b4a2a 14%, #4a2a1a 100%);
+    }
+    .mc-scene-day .mc-ground::before {
+      background: repeating-linear-gradient(90deg,
+        #5a9a4a 0px, #5a9a4a 24px,
+        #4e8a40 24px, #4e8a40 48px);
+    }
+    .mc-scene-day .mc-tree-leaves {
+      background: #3a7a2a;
+      box-shadow:
+        inset 6px 6px 0 #4a8a3a,
+        inset -6px -6px 0 #2a5a1a;
+    }
+
+    /* tiny creeper silhouette in the foreground */
+    .mc-creeper {
+      position: absolute;
+      bottom: 22%;
+      left: 30%;
+      width: 20px;
+      height: 36px;
+      background: #0d3a0d;
+      z-index: 2;
+    }
+    /* creeper face: two eyes + mouth */
+    .mc-creeper::before {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 3px;
+      width: 4px;
+      height: 4px;
+      background: #050505;
+      box-shadow:
+        10px 0 0 #050505,
+        3px 6px 0 #050505,
+        7px 6px 0 #050505;
+    }
+    .mc-creeper::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 5px;
+      width: 4px;
+      height: 4px;
+      background: #050505;
+      box-shadow:
+        4px 0 0 #050505,
+        2px 4px 0 #050505,
+        6px 4px 0 #050505;
+    }
+
+    /* Iconify baseline */
+    .iconify {
+      display: inline-block;
+      vertical-align: -0.125em;
+    }
+  </style>
+</head>
+<body class="block-grid-bg min-h-screen">
+
+  <!-- nav -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md bg-[#050505]/75 border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-md bg-amber-500 text-black flex items-center justify-center">
+          <span class="iconify text-base" data-icon="lucide:mountain"></span>
+        </span>
+        <span class="font-medium tracking-tight text-[15px]">UbertismSMP</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm text-neutral-400">
+        <a href="#features" class="hover:text-amber-500 transition-colors">Features</a>
+        <a href="#vibe" class="hover:text-amber-500 transition-colors">The Vibe</a>
+        <a href="#platforms" class="hover:text-amber-500 transition-colors">Platforms</a>
+        <a
+          href="https://discord.gg/vqKNWYxfg3"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mc-btn mc-btn-primary"
+        >
+          <span class="iconify" data-icon="simple-icons:discord"></span>
+          Discord
+        </a>
+      </div>
+
+      <button
+        id="mobile-menu-btn"
+        class="md:hidden text-neutral-300 hover:text-amber-500 transition-colors p-1"
+        aria-label="Toggle menu"
+      >
+        <span class="iconify text-2xl" data-icon="lucide:menu"></span>
+      </button>
+    </div>
+
+    <!-- mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 px-6 py-4 space-y-3 text-sm">
+      <a href="#features" class="block text-neutral-400 hover:text-amber-500 transition-colors">Features</a>
+      <a href="#vibe" class="block text-neutral-400 hover:text-amber-500 transition-colors">The Vibe</a>
+      <a href="#platforms" class="block text-neutral-400 hover:text-amber-500 transition-colors">Platforms</a>
+      <a
+        href="https://discord.gg/vqKNWYxfg3"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block text-amber-500"
+      >Discord →</a>
+    </div>
+  </nav>
+
+  <!-- hero -->
+  <section id="top" class="max-w-6xl mx-auto px-6 pt-24 pb-20 md:pt-32 md:pb-28">
+    <div class="max-w-3xl">
+      <div class="reveal mb-8">
+        <div class="floating-logo w-16 h-16 rounded-md bg-amber-500 text-black flex items-center justify-center">
+          <span class="iconify text-4xl" data-icon="lucide:mountain"></span>
+        </div>
+      </div>
+
+      <div class="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/5 text-amber-500 text-xs font-medium mb-8 pulse-badge">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 pulse-dot"></span>
+        Currently in Development
+      </div>
+
+      <h1 class="reveal text-5xl md:text-7xl font-bold tracking-tight mb-5 leading-[1.05]">
+        Ubertism<span class="font-serif-italic text-amber-500">SMP</span>
+      </h1>
+
+      <div class="reveal mb-6 text-xl md:text-2xl">
+        <span class="font-serif-italic text-amber-500">
+          <span id="typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+        </span>
+      </div>
+
+      <p class="reveal text-lg md:text-xl text-neutral-400 leading-relaxed mb-8 max-w-2xl">
+        A chill survival server that doesn't try too hard. RTP into the wild,
+        set up a shop, build spawner farms, scrap it out in arenas, figure out
+        custom recipes with your friends, and claim a slice of land to call
+        home. No pay to win nonsense, no clutter, just Minecraft the way it's
+        meant to feel.
+      </p>
+
+      <div class="reveal flex flex-wrap gap-2 mb-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 text-xs text-neutral-300 bg-white/[0.02]">
+          <span class="iconify text-amber-500" data-icon="simple-icons:openjdk"></span>
+          Java Edition
+        </span>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 text-xs text-neutral-300 bg-white/[0.02]">
+          <span class="iconify text-amber-500" data-icon="simple-icons:bedrock"></span>
+          Bedrock Edition
+        </span>
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-white/10 text-xs text-neutral-300 bg-white/[0.02]">
+          <span class="iconify text-amber-500" data-icon="lucide:tag"></span>
+          1.12.2 to 1.21.1
+        </span>
+      </div>
+
+      <div class="reveal flex flex-wrap gap-3">
+        <a
+          href="https://discord.gg/vqKNWYxfg3"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mc-btn mc-btn-primary mc-btn-lg"
+        >
+          <span class="iconify" data-icon="simple-icons:discord"></span>
+          Join the Discord
+        </a>
+        <a
+          href="#features"
+          class="mc-btn mc-btn-secondary mc-btn-lg"
+        >
+          What's included
+          <span class="iconify" data-icon="lucide:arrow-down"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- features -->
+  <section id="features" class="max-w-6xl mx-auto px-6 py-20">
+    <div class="reveal mb-12 max-w-2xl">
+      <p class="text-amber-500 text-sm font-medium mb-3">Features</p>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-3">What's actually in the server</h2>
+      <p class="text-neutral-400 leading-relaxed">
+        No filler, no gimmicks. Just the stuff you'll actually use every day,
+        built to feel like vanilla with a few thoughtful extras layered on top.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- rtp -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:shuffle"></span>
+        <h3 class="font-semibold text-lg mb-2">Random Teleport</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          RTP into a fresh patch of wilderness whenever the mood strikes. Pick a
+          direction, hit the button, and start over somewhere new, handy when
+          your last base got creeper checked at 3am.
+        </p>
+      </div>
+
+      <!-- shop -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:shopping-bag"></span>
+        <h3 class="font-semibold text-lg mb-2">Server Shop</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          A central shop for the essentials and a place to offload the loot you
+          don't need. Prices are actually balanced, not a chaotic admin
+          economy that breaks in week two.
+        </p>
+      </div>
+
+      <!-- spawners -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:boxes"></span>
+        <h3 class="font-semibold text-lg mb-2">Spawners</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          Mine spawners with silk touch and build the farm of your dreams. Iron
+          farms, gold farms, mob grinders, go wild, just don't melt the server
+          doing it.
+        </p>
+      </div>
+
+      <!-- homes -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:home"></span>
+        <h3 class="font-semibold text-lg mb-2">Homes</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          Set multiple homes so you can bounce between your main base, your mob
+          farm, and that random village you're gentrifying. No more walking 4000
+          blocks for a single errand.
+        </p>
+      </div>
+
+      <!-- arenas -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:swords"></span>
+        <h3 class="font-semibold text-lg mb-2">Arenas</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          Dedicated PvP arenas for when you and your friend need to settle an
+          argument with sharp objects. No gear loss, no drama, just spawn in
+          and swing.
+        </p>
+      </div>
+
+      <!-- recipes -->
+      <div class="reveal feature-card border border-white/10 rounded-xl p-6">
+        <span class="iconify text-amber-500 text-3xl mb-4" data-icon="lucide:book-open"></span>
+        <h3 class="font-semibold text-lg mb-2">Custom Recipes</h3>
+        <p class="text-neutral-400 text-sm leading-relaxed">
+          Craftable spawners, missing block recipes, and a few thoughtful
+          tweaks to round out vanilla's rough edges. No OP nonsense, just
+          quality of life stuff that should've been in the game.
+        </p>
+      </div>
+    </div>
+
+    <!-- land claim, full width -->
+    <div class="reveal feature-card border border-white/10 rounded-xl p-6 md:p-8 mt-4 flex flex-col md:flex-row gap-5 md:gap-7 items-start">
+      <span class="iconify text-amber-500 text-3xl md:text-4xl shrink-0" data-icon="lucide:map-pin"></span>
+      <div>
+        <h3 class="font-semibold text-lg md:text-xl mb-2">Land Claiming</h3>
+        <p class="text-neutral-400 text-sm md:text-base leading-relaxed max-w-3xl">
+          Claim your land with a simple golden shovel. No plugin textbooks, no
+          40 page wiki to memorize. Outline a chunk, name it, and trust that
+          your builds will still be there tomorrow. Griefing isn't a personality
+          trait here, and the claim system makes sure of that. Want to share
+          with friends? Add them as trusted. Want to expand? Just keep clicking
+          corners. It's the kind of system that gets out of your way so you can
+          get on with the actual game.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- vibe -->
+  <section id="vibe" class="max-w-6xl mx-auto px-6 py-20">
+    <div class="reveal mb-10 max-w-2xl">
+      <p class="text-amber-500 text-sm font-medium mb-3">The Vibe</p>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-3">ngl ts so tuff boiii</h2>
+      <p class="text-neutral-400 leading-relaxed">
+        If you're the kind of player who puts on peaceful ambience and mines
+        for two hours without saying a word, this is the energy we're going
+        for. Press play, take a breath.
+      </p>
+    </div>
+
+    <div class="reveal relative w-full overflow-hidden rounded-xl border border-white/10 mc-scene" style="aspect-ratio: 16 / 9;">
+      <div class="mc-stars"></div>
+      <div class="mc-moon"></div>
+      <div class="mc-cloud mc-cloud-1"></div>
+      <div class="mc-cloud mc-cloud-2"></div>
+      <div class="mc-hills-back"></div>
+      <div class="mc-hills"></div>
+      <div class="mc-tree mc-tree-1">
+        <div class="mc-tree-leaves"></div>
+        <div class="mc-tree-trunk"></div>
+      </div>
+      <div class="mc-tree mc-tree-2">
+        <div class="mc-tree-leaves"></div>
+        <div class="mc-tree-trunk"></div>
+      </div>
+      <div class="mc-tree mc-tree-3">
+        <div class="mc-tree-leaves"></div>
+        <div class="mc-tree-trunk"></div>
+      </div>
+      <div class="mc-creeper"></div>
+      <div class="mc-ground"></div>
+    </div>
+  </section>
+
+  <!-- platforms -->
+  <section id="platforms" class="max-w-6xl mx-auto px-6 py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+      <div class="reveal">
+        <p class="text-amber-500 text-sm font-medium mb-3">Platforms</p>
+        <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">Play on anything.</h2>
+        <p class="text-neutral-400 leading-relaxed mb-6 max-w-md">
+          Whether you're on a beefy PC running Java with shaders cranked, or a
+          phone on Bedrock killing time on a commute, we've got you covered.
+          Cross play friendly, no "you're on the wrong version" drama.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-amber-500/30 bg-amber-500/5 text-amber-500 text-sm font-medium">
+            <span class="iconify" data-icon="simple-icons:openjdk"></span>
+            Java Edition
+          </span>
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-amber-500/30 bg-amber-500/5 text-amber-500 text-sm font-medium">
+            <span class="iconify" data-icon="simple-icons:bedrock"></span>
+            Bedrock Edition
+          </span>
+        </div>
+      </div>
+
+      <div class="reveal border border-white/10 rounded-xl p-8 md:p-12 text-center bg-white/[0.02]">
+        <span class="iconify text-amber-500 text-4xl mb-5 inline-block" data-icon="lucide:layers"></span>
+        <p class="text-xs uppercase tracking-wider text-neutral-500 mb-3">Supported version range</p>
+        <p class="text-3xl md:text-4xl font-bold tracking-tight">
+          1.12.2 <span class="font-serif-italic text-amber-500">to</span> 1.21.1
+        </p>
+        <p class="text-xs text-neutral-500 mt-5 max-w-xs mx-auto leading-relaxed">
+          Old school 1.12 players and 1.21 day one adopters, everyone's
+          welcome on the same world.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- dev status -->
+  <section class="max-w-3xl mx-auto px-6 py-24 md:py-32 text-center">
+    <div class="reveal">
+      <span class="iconify text-amber-500 text-5xl mb-6 inline-block" data-icon="lucide:hammer"></span>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+        We're still in development.
+      </h2>
+      <p class="text-neutral-400 leading-relaxed max-w-xl mx-auto mb-8">
+        The server isn't open to the public yet, we're still tweaking configs,
+        balancing the economy, and yelling at YAML files. Join the Discord to
+        follow along with progress, drop your suggestions, and be the first to
+        know when we go live.
+      </p>
+      <a
+        href="https://discord.gg/vqKNWYxfg3"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mc-btn mc-btn-primary mc-btn-lg"
+      >
+        <span class="iconify" data-icon="simple-icons:discord"></span>
+        Join the Discord
+      </a>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <footer class="border-t border-white/5">
+    <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="w-7 h-7 rounded-md bg-amber-500 text-black flex items-center justify-center">
+          <span class="iconify text-sm" data-icon="lucide:mountain"></span>
+        </span>
+        <span class="text-sm text-neutral-400">UbertismSMP</span>
+      </a>
+
+      <p class="text-xs text-neutral-500 text-center">
+        © 2026 UbertismSMP. Not affiliated with Mojang or Microsoft.
+      </p>
+
+      <div class="flex items-center gap-5">
+        <a
+          href="https://discord.gg/vqKNWYxfg3"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-neutral-400 hover:text-amber-500 transition-colors"
+          aria-label="Discord"
+        >
+          <span class="iconify text-xl" data-icon="simple-icons:discord"></span>
+        </a>
+        <a
+          href="#"
+          class="text-neutral-400 hover:text-amber-500 transition-colors"
+          aria-label="YouTube"
+        >
+          <span class="iconify text-xl" data-icon="simple-icons:youtube"></span>
+        </a>
+        <a
+          href="#"
+          class="text-neutral-400 hover:text-amber-500 transition-colors"
+          aria-label="TikTok"
+        >
+          <span class="iconify text-xl" data-icon="simple-icons:tiktok"></span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    (function () {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+      // Close menu when a link is clicked
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+
+    // Typewriter tagline: types and deletes phrases with a blinking cursor
+    (function () {
+      const el = document.getElementById('typewriter-text');
+      if (!el) return;
+      const phrases = ['Explore the best', 'Find the greatest'];
+      let phraseIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+
+      // Slight randomization so the typing feels human, not metronomic
+      const typeDelay = () => 65 + Math.random() * 55;
+      const deleteDelay = () => 35 + Math.random() * 25;
+
+      function tick() {
+        const current = phrases[phraseIdx];
+        if (!deleting) {
+          charIdx++;
+          el.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            // hold the completed phrase for a beat before erasing
+            setTimeout(() => { deleting = true; tick(); }, 2200);
+            return;
+          }
+          setTimeout(tick, typeDelay());
+        } else {
+          charIdx--;
+          el.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            deleting = false;
+            phraseIdx = (phraseIdx + 1) % phrases.length;
+            setTimeout(tick, 450);
+            return;
+          }
+          setTimeout(tick, deleteDelay());
+        }
+      }
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = phrases[0];
+      } else {
+        tick();
+      }
+    })();
+
+    // Fade-in-up on scroll via IntersectionObserver
+    (function () {
+      const reveals = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        reveals.forEach((el) => el.classList.add('visible'));
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+      );
+      reveals.forEach((el) => observer.observe(el));
+    })();
+  </script>
+</body>
+</html>
